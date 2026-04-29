@@ -1,0 +1,43 @@
+import type { ADACode } from '../types'
+
+export const ADA_CODES: ADACode[] = [
+  { code: 'D0120', description: 'Periodic oral evaluation', category: 'Diagnostic' },
+  { code: 'D0150', description: 'Comprehensive oral evaluation', category: 'Diagnostic' },
+  { code: 'D0210', description: 'Complete series radiographic images', category: 'Diagnostic' },
+  { code: 'D0330', description: 'Panoramic radiographic image', category: 'Diagnostic' },
+  { code: 'D1110', description: 'Prophylaxis — adult', category: 'Preventive' },
+  { code: 'D1120', description: 'Prophylaxis — child', category: 'Preventive' },
+  { code: 'D1206', description: 'Topical fluoride varnish', category: 'Preventive' },
+  { code: 'D2140', description: 'Amalgam restoration, one surface', category: 'Restorative' },
+  { code: 'D2150', description: 'Amalgam restoration, two surfaces', category: 'Restorative' },
+  { code: 'D2160', description: 'Amalgam restoration, three surfaces', category: 'Restorative' },
+  { code: 'D2330', description: 'Resin-based composite, one surface, anterior', category: 'Restorative' },
+  { code: 'D2331', description: 'Resin-based composite, two surfaces, anterior', category: 'Restorative' },
+  { code: 'D2740', description: 'Crown — porcelain/ceramic substrate', category: 'Crowns' },
+  { code: 'D2950', description: 'Core buildup, including any pins', category: 'Crowns' },
+  { code: 'D3310', description: 'Endodontic therapy, anterior tooth', category: 'Endodontics' },
+  { code: 'D3320', description: 'Endodontic therapy, premolar tooth', category: 'Endodontics' },
+  { code: 'D3330', description: 'Endodontic therapy, molar tooth', category: 'Endodontics' },
+  { code: 'D4341', description: 'Periodontal scaling and root planing, 4+ teeth per quadrant', category: 'Periodontics' },
+  { code: 'D4342', description: 'Periodontal scaling and root planing, 1-3 teeth per quadrant', category: 'Periodontics' },
+  { code: 'D4381', description: 'Localized delivery of antimicrobial agents', category: 'Periodontics' },
+  { code: 'D4910', description: 'Periodontal maintenance', category: 'Periodontics' },
+  { code: 'D5110', description: 'Complete denture — maxillary', category: 'Prosthodontics' },
+  { code: 'D5120', description: 'Complete denture — mandibular', category: 'Prosthodontics' },
+  { code: 'D6010', description: 'Surgical placement of implant body', category: 'Implants' },
+  { code: 'D6240', description: 'Pontic — porcelain fused to precious metal', category: 'Implants' },
+  { code: 'D7140', description: 'Extraction, erupted tooth or exposed root', category: 'Oral Surgery' },
+  { code: 'D7210', description: 'Extraction, erupted tooth requiring removal of bone', category: 'Oral Surgery' },
+  { code: 'D7240', description: 'Removal of impacted tooth — completely bony', category: 'Oral Surgery' },
+  { code: 'D8080', description: 'Comprehensive orthodontic treatment, adolescent', category: 'Orthodontics' },
+  { code: 'D9230', description: 'Inhalation of nitrous oxide', category: 'Anesthesia' },
+  { code: 'D9940', description: 'Occlusal guard, by report', category: 'Other' },
+]
+
+export const PAYERS = [
+  { id: 'AETNA',    name: 'Aetna Dental' },
+  { id: 'CIGNA',    name: 'Cigna' },
+  { id: 'DELTA',    name: 'Delta Dental' },
+  { id: 'METLIFE',  name: 'MetLife' },
+  { id: 'GUARDIAN', name: 'Guardian' },
+]

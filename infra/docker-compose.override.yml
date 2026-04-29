@@ -1,0 +1,12 @@
+# Dev-only overrides — applied automatically by docker compose in local environments.
+# Do not commit secrets here.
+
+services:
+  neo4j:
+    environment:
+      NEO4J_AUTH: "neo4j/devpassword"
+
+  api:
+    environment:
+      API_ENV: development
+      LOG_FORMAT: text
