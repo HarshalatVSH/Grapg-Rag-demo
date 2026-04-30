@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Send, Bot, User, Sparkles } from 'lucide-react'
+import { Send, Bot, User, Sparkles, ShieldAlert } from 'lucide-react'
 import { ragQuery } from '../api/client'
 import clsx from 'clsx'
 
-type Message = { role: 'user' | 'assistant'; content: string; loading?: boolean }
+type Message = { role: 'user' | 'assistant'; content: string; loading?: boolean; blocked?: boolean }
 
 const SUGGESTED = [
   'Why was claim C001 denied and how do I fix it?',
@@ -53,11 +53,11 @@ export default function RAGChat() {
     ])
 
     try {
-      const { answer } = await ragQuery(question)
+      const { answer, blocked } = await ragQuery(question)
       setMessages(prev => {
         const updated = [...prev]
         const last = updated[updated.length - 1]
-        if (last.loading) updated[updated.length - 1] = { role: 'assistant', content: answer }
+        if (last.loading) updated[updated.length - 1] = { role: 'assistant', content: answer, blocked: !!blocked }
         return updated
       })
     } catch {
@@ -67,7 +67,7 @@ export default function RAGChat() {
         if (last.loading) {
           updated[updated.length - 1] = {
             role: 'assistant',
-            content: 'Sorry, I could not get a response. Make sure the API is running and your ANTHROPIC_API_KEY is set.',
+            content: 'Could not reach the API. Make sure the backend is running.',
           }
         }
         return updated
@@ -124,8 +124,14 @@ export default function RAGChat() {
                 className={clsx('flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}
               >
                 {msg.role === 'assistant' && (
-                  <div className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                    <Bot size={15} className="text-blue-600" />
+                  <div className={clsx(
+                    'w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5',
+                    msg.blocked ? 'bg-amber-100' : 'bg-blue-100'
+                  )}>
+                    {msg.blocked
+                      ? <ShieldAlert size={15} className="text-amber-600" />
+                      : <Bot size={15} className="text-blue-600" />
+                    }
                   </div>
                 )}
                 <div
@@ -133,7 +139,9 @@ export default function RAGChat() {
                     'max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed',
                     msg.role === 'user'
                       ? 'bg-blue-600 text-white rounded-br-sm'
-                      : 'bg-gray-50 border border-gray-100 text-gray-800 rounded-bl-sm',
+                      : msg.blocked
+                        ? 'bg-amber-50 border border-amber-200 text-amber-800 rounded-bl-sm'
+                        : 'bg-gray-50 border border-gray-100 text-gray-800 rounded-bl-sm',
                   )}
                 >
                   {msg.loading ? (

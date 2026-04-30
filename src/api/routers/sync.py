@@ -22,7 +22,7 @@ router = APIRouter()
 
 
 def _get_od_client() -> OpenDentalClient:
-    if not settings.open_dental_developer_key:
+    if not settings.open_dental_developer_key.strip():
         raise HTTPException(
             status_code=503,
             detail="Open Dental not configured — set OPEN_DENTAL_DEVELOPER_KEY and OPEN_DENTAL_CUSTOMER_KEY in .env",
@@ -33,8 +33,11 @@ def _get_od_client() -> OpenDentalClient:
 # ── Sync claims from OD → graph ──────────────────────────────────────────────
 
 class SyncClaimsRequest(BaseModel):
+    claim_status: str | None = None   # U H W S R I  (OD single-char)
+    claim_type: str | None = None     # P S PreAuth Cap Other
     date_from: date | None = None
     date_to: date | None = None
+    sec_date_t_edit: str | None = None  # "yyyy-mm-dd HH:mm:ss" — claims edited after this
     limit: int = 100
 
 
@@ -42,6 +45,7 @@ class SyncClaimsResponse(BaseModel):
     synced: int
     skipped: int
     errors: list[str]
+    claim_ids: list[str]
 
 
 @router.post("/open-dental/claims", response_model=SyncClaimsResponse)
@@ -55,25 +59,35 @@ async def sync_od_claims(
     client = _get_od_client()
     synced = skipped = 0
     errors: list[str] = []
+    synced_ids: list[str] = []
 
     try:
         raw_claims = await client.get_claims(
+            claim_status=body.claim_status,
+            claim_type=body.claim_type,
             date_from=body.date_from,
             date_to=body.date_to,
+            sec_date_t_edit=body.sec_date_t_edit,
             limit=body.limit,
         )
 
         for raw in raw_claims:
+            claim_num = raw.get("ClaimNum")
             try:
-                # Fetch procedure codes for this claim
-                procs = await client.get_claim_procedures(str(raw["ClaimNum"]))
+                # Fetch ADA procedure codes attached to this claim
+                procs = []
+                try:
+                    procs = await client.get_claim_procedures(claim_num)
+                except Exception:
+                    pass  # proceed without procedure codes if endpoint unavailable
                 ada_codes = [p.get("ProcCode", "") for p in procs if p.get("ProcCode")]
 
                 claim = client.to_claim(raw, procedure_codes=ada_codes)
                 await graph_builder.ingest_claim(driver, database, claim)
+                synced_ids.append(claim.claim_id)
                 synced += 1
             except Exception as exc:
-                errors.append(f"ClaimNum {raw.get('ClaimNum')}: {exc}")
+                errors.append(f"ClaimNum {claim_num}: {exc}")
                 skipped += 1
 
     finally:
@@ -88,7 +102,7 @@ async def sync_od_claims(
         outcome=f"synced={synced} skipped={skipped}",
     )
 
-    return SyncClaimsResponse(synced=synced, skipped=skipped, errors=errors)
+    return SyncClaimsResponse(synced=synced, skipped=skipped, errors=errors, claim_ids=synced_ids)
 
 
 # ── Write status back to OD ──────────────────────────────────────────────────
@@ -132,13 +146,13 @@ async def write_back_status(
 @router.get("/status")
 async def sync_health(user: CurrentUser = Depends(get_current_user)) -> dict:
     """Check if Open Dental API is reachable."""
-    if not settings.open_dental_developer_key:
+    if not settings.open_dental_developer_key.strip():
         return {"open_dental": "not_configured"}
 
     client = _get_od_client()
     try:
-        await client.get_claims(limit=1)
-        return {"open_dental": "connected"}
+        claims = await client.get_claims(limit=1)
+        return {"open_dental": "connected", "sample_claim_count": len(claims)}
     except Exception as exc:
         return {"open_dental": "unreachable", "detail": str(exc)}
     finally:

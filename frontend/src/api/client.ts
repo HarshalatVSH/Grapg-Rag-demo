@@ -45,7 +45,7 @@ export const createClaim = (data: ClaimCreatePayload) =>
 // ── RAG ──────────────────────────────────────────────────────────────────────
 
 export const ragQuery = (question: string) =>
-  api.post<{ answer: string }>('/rag/query', { question }).then(r => r.data)
+  api.post<{ answer: string; blocked: boolean }>('/rag/query', { question }).then(r => r.data)
 
 // ── Open Dental Sync ─────────────────────────────────────────────────────────
 

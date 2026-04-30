@@ -57,5 +57,5 @@ def denial_text(denial: dict) -> str:
     return (
         f"Denial code {denial.get('code', '')} "
         f"{denial.get('description', '')} "
-        f"{denial.get('resolution_notes', '')}"
+        f"{denial.get('resolution_notes') or ''}"
     ).strip()
